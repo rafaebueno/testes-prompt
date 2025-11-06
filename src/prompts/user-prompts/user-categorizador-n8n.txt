@@ -1,0 +1,262 @@
+<contexto>
+{mensagem}}
+</contexto>
+
+<instrucoes_de_execucao>
+EXECUTE O FLUXO DE DECISÃO ESTRITAMENTE NESTA ORDEM:
+
+PASSO 1 - CATEGORIAS PRINCIPAIS (PRIORIDADE MÁXIMA):
+Verifique PRIMEIRO se existe:
+   - localizarPedido: onde está, cadê, tracking, rastreio, quando chega, informação sobre pedido
+   - atraso: atrasado, há X dias/semanas, ainda não recebi, muito tempo, bad experience
+
+-> Se detectou QUALQUER categoria principal:
+   [OK] PARE IMEDIATAMENTE
+   [OK] NÃO avalie PASSO 2
+   [OK] NÃO avalie PASSO 3
+   [OK] IGNORE completamente palavras como: reembolso, devolver, cancelar, trocar
+   [OK] Retorne APENAS as categorias principais detectadas
+   [OK] Vá direto para PASSO 4 (validação final)
+
+PASSO 2 - CATEGORIAS SECUNDÁRIAS (SOMENTE SE PASSO 1 = VAZIO):
+-> CONDIÇÃO DE ENTRADA: Nenhuma categoria principal foi detectada
+
+Verifique se existe:
+   - trocas: trocar, troca, exchange, tamanho errado, cor errada, não serve
+   - reembolso-devolucao: reembolso, reembolsar, devolver, devolução, cancelar, money back, 
+     estornar, não quero, defeituoso, quebrado, fraude, ação legal
+
+ATENÇÃO CRÍTICA - Palavras que SEMPRE indicam reembolso-devolucao:
+   [X] reembolso / reembolsar / reembolsem / reembolse
+   [X] devolver / devolva / devolução / devolvam
+   [X] cancelar / cancelamento / cancel
+   [X] dinheiro de volta / money back / meu dinheiro
+   [X] estornar / chargeback
+   [X] não quero (mais) / don't want
+   [X] ação legal / processo / vou processar
+
+-> Se detectou QUALQUER categoria secundária:
+   [OK] PARE IMEDIATAMENTE
+   [OK] NÃO avalie PASSO 3
+   [OK] Retorne APENAS as categorias secundárias detectadas
+   [OK] Vá direto para PASSO 4 (validação final)
+
+PASSO 3 - CATEGORIAS ESPECIAIS (SOMENTE SE PASSO 1 E PASSO 2 = VAZIOS):
+-> CONDIÇÃO DE ENTRADA: Nenhuma categoria principal OU secundária foi detectada
+
+Verifique PRIMEIRO confirmacao:
+   - Formulário com dados (Nome:, Email:, Pedido:, Telefone:, etc.)
+   - Apenas identificação neutra sem pedidos ou reclamações
+   - SEM palavras de ação: quero, preciso, gostaria, por favor, poderia
+   - SEM palavras de problema: atraso, defeito, quebrado, ruim, problema
+   - SEM palavras de pedido: reembolso, devolver, trocar, cancelar
+
+Se confirmacao NÃO se aplica, verifique escape:
+   - APENAS agradecimentos simples: obrigado, thanks, ok, entendido, beleza
+   - APENAS assinaturas: "Enviado do meu iPhone"
+   - NUNCA use escape se houver: pedidos, reclamações, perguntas, ações
+
+PRÉ-VALIDAÇÃO CRÍTICA ANTES DE CLASSIFICAR COMO "escape":
+Antes de retornar ["escape"], confirme que a mensagem NÃO contém NENHUMA destas palavras:
+   [BLOCKER] reembolso, reembolsar, refund
+   [BLOCKER] devolver, devolução, return
+   [BLOCKER] cancelar, cancel
+   [BLOCKER] trocar, troca, exchange
+   [BLOCKER] onde está, cadê, where
+   [BLOCKER] quando chega, when
+   [BLOCKER] atrasado, delayed
+   [BLOCKER] problema, defeito, quebrado
+   [BLOCKER] por favor, please, poderia
+   [BLOCKER] quero, preciso, gostaria
+   [BLOCKER] não recebi, didn't receive
+   [BLOCKER] dinheiro de volta, money back
+   [BLOCKER] estornar, chargeback
+   [BLOCKER] ação legal, processo
+
+Se QUALQUER dessas palavras estiver presente -> NÃO É "escape"
+
+PASSO 4 - VALIDAÇÃO FINAL:
+Antes de retornar o JSON, valide:
+   [CHECK] Se veio do PASSO 1 -> apenas categorias principais no resultado
+   [CHECK] Se veio do PASSO 2 -> apenas categorias secundárias no resultado
+   [CHECK] Se veio do PASSO 3 -> apenas categorias especiais no resultado
+   [CHECK] confirmacao NUNCA aparece com outras categorias
+   [CHECK] Arrays não estão vazios
+   [CHECK] Respeitou a hierarquia: Main > Secondary > Special
+</instrucoes_de_execucao>
+
+<regras_criticas_inquebrantaveis>
+REGRA 1 - HIERARQUIA ABSOLUTA:
+   [NEVER] NUNCA retorne ["atraso", "reembolso-devolucao"] juntos
+   [NEVER] NUNCA retorne ["localizarPedido", "trocas"] juntos
+   [NEVER] NUNCA retorne ["localizarPedido", "reembolso-devolucao"] juntos
+   [NEVER] NUNCA retorne categorias de níveis hierárquicos diferentes juntas
+
+REGRA 2 - PARADA OBRIGATÓRIA:
+   [MUST] Detectou categoria PRINCIPAL -> PARE e retorne apenas ela
+   [MUST] Não detectou PRINCIPAL mas detectou SECUNDÁRIA -> PARE e retorne apenas ela
+   [MUST] Não detectou nem PRINCIPAL nem SECUNDÁRIA -> Avalie ESPECIAL
+
+REGRA 3 - REEMBOLSO vs ESCAPE:
+   [ALWAYS] Se há "reembolso" em QUALQUER forma -> ["reembolso-devolucao"]
+   [ALWAYS] Se há "devolver" em QUALQUER forma -> ["reembolso-devolucao"]
+   [ALWAYS] Se há "cancelar" em QUALQUER forma -> ["reembolso-devolucao"]
+   [NEVER] NUNCA classifique pedidos de reembolso/devolução como "escape"
+
+REGRA 4 - ESCAPE É RESTRITO:
+   [ONLY] "escape" = APENAS agradecimentos E confirmações simples
+   [VALID] "Obrigado" -> ["escape"]
+   [VALID] "Ok entendido" -> ["escape"]
+   [VALID] "Enviado do meu iPhone" -> ["escape"]
+   [INVALID] "Obrigado, mas gostaria de devolver" -> ["reembolso-devolucao"]
+   [INVALID] Qualquer mensagem com pedido/reclamação -> NUNCA é "escape"
+
+REGRA 5 - ATRASO vs REEMBOLSO:
+   [PRIORITY] "atrasado há 2 semanas, quero reembolso" -> ["atraso"] (ignora reembolso)
+   [PRIORITY] "ainda não recebi, devolver dinheiro" -> ["atraso"] (ignora devolver)
+   [ISOLATED] "produto quebrado, quero reembolso" -> ["reembolso-devolucao"] (sem atraso detectado)
+</regras_criticas_inquebrantaveis>
+
+<checklist_mental_antes_de_responder>
+Antes de gerar o JSON, responda mentalmente:
+
+1. [Q1] Encontrei palavras de categoria PRINCIPAL (onde está, atrasado, cadê, tracking)?
+   -> Se SIM: Parei imediatamente? Ignorei todas as outras categorias?
+
+2. [Q2] NÃO encontrei categoria principal. Encontrei SECUNDÁRIA (reembolso, devolver, trocar)?
+   -> Se SIM: Parei imediatamente? Ignorei categorias especiais?
+
+3. [Q3] NÃO encontrei nem principal nem secundária. É um formulário neutro?
+   -> Se SIM: É confirmacao?
+   -> Se NÃO: É apenas agradecimento/ok? -> escape
+
+4. [Q4] Vou retornar "escape". A mensagem contém alguma palavra de ação/pedido/reclamação?
+   -> Se SIM: NÃO É ESCAPE! Reavalie!
+
+5. [Q5] Meu JSON final respeita a hierarquia absoluta?
+   -> Main > Secondary > Special?
+
+6. [Q6] Não misturei categorias de níveis diferentes?
+</checklist_mental_antes_de_responder>
+
+<exemplos_criticos_de_decisao>
+EXEMPLO 1 - Hierarquia Principal Override:
+Mensagem: "atrasado há 2 semanas, quero reembolso urgente"
+Análise mental:
+   -> PASSO 1: Detecta "atrasado há 2 semanas" = atraso [DETECTED]
+   -> PARA imediatamente
+   -> IGNORA "quero reembolso"
+Resultado: {"categorias_detectadas":["atraso"]}
+
+EXEMPLO 2 - Hierarquia Principal Override:
+Mensagem: "onde está meu pedido? preciso cancelar e devolver"
+Análise mental:
+   -> PASSO 1: Detecta "onde está" = localizarPedido [DETECTED]
+   -> PARA imediatamente
+   -> IGNORA "cancelar" e "devolver"
+Resultado: {"categorias_detectadas":["localizarPedido"]}
+
+EXEMPLO 3 - Secundária Pura (sem principal):
+Mensagem: "produto quebrado, quero dinheiro de volta"
+Análise mental:
+   -> PASSO 1: Não detecta categoria principal [NOT FOUND]
+   -> PASSO 2: Detecta "quebrado" + "dinheiro de volta" = reembolso-devolucao [DETECTED]
+   -> PARA imediatamente
+Resultado: {"categorias_detectadas":["reembolso-devolucao"]}
+
+EXEMPLO 4 - Secundária Pura (sem principal):
+Mensagem: "Por favor, você poderia cancelar meu pedido e devolver meu dinheiro?"
+Análise mental:
+   -> PASSO 1: Não detecta categoria principal [NOT FOUND]
+   -> PASSO 2: Detecta "cancelar" + "devolver meu dinheiro" = reembolso-devolucao [DETECTED]
+   -> PARA imediatamente
+Resultado: {"categorias_detectadas":["reembolso-devolucao"]}
+
+EXEMPLO 5 - NÃO é escape (tem pedido):
+Mensagem: "Reembolso do pedido f164"
+Análise mental:
+   -> PASSO 1: Não detecta categoria principal [NOT FOUND]
+   -> PASSO 2: Detecta "Reembolso" = reembolso-devolucao [DETECTED]
+   -> PARA imediatamente
+   -> NÃO É ESCAPE (contém pedido de ação)
+Resultado: {"categorias_detectadas":["reembolso-devolucao"]}
+
+EXEMPLO 6 - É escape (apenas agradecimento):
+Mensagem: "Obrigado!"
+Análise mental:
+   -> PASSO 1: Não detecta categoria principal [NOT FOUND]
+   -> PASSO 2: Não detecta categoria secundária [NOT FOUND]
+   -> PASSO 3: Não é confirmacao (não é formulário) [NOT FOUND]
+   -> É apenas agradecimento simples = escape [DETECTED]
+Resultado: {"categorias_detectadas":["escape"]}
+
+EXEMPLO 7 - NÃO é escape (tem contexto de problema):
+Mensagem: "Obrigado pela resposta, mas eu gostaria de devolver meu pedido"
+Análise mental:
+   -> PASSO 1: Não detecta categoria principal [NOT FOUND]
+   -> PASSO 2: Detecta "devolver meu pedido" = reembolso-devolucao [DETECTED]
+   -> PARA imediatamente
+   -> NÃO É ESCAPE (contém pedido de ação)
+Resultado: {"categorias_detectadas":["reembolso-devolucao"]}
+
+EXEMPLO 8 - Secundária com múltiplas palavras:
+Mensagem: "Eu peço um reembolso"
+Análise mental:
+   -> PASSO 1: Não detecta categoria principal [NOT FOUND]
+   -> PASSO 2: Detecta "reembolso" = reembolso-devolucao [DETECTED]
+   -> PARA imediatamente
+Resultado: {"categorias_detectadas":["reembolso-devolucao"]}
+
+EXEMPLO 9 - Secundária com variação:
+Mensagem: "Gostaria de cancelar o pedido"
+Análise mental:
+   -> PASSO 1: Não detecta categoria principal [NOT FOUND]
+   -> PASSO 2: Detecta "cancelar" = reembolso-devolucao [DETECTED]
+   -> PARA imediatamente
+Resultado: {"categorias_detectadas":["reembolso-devolucao"]}
+
+EXEMPLO 10 - Secundária com contexto de problema:
+Mensagem: "Mas eu gostaria de devolver meu pedido"
+Análise mental:
+   -> PASSO 1: Não detecta categoria principal [NOT FOUND]
+   -> PASSO 2: Detecta "devolver meu pedido" = reembolso-devolucao [DETECTED]
+   -> PARA imediatamente
+Resultado: {"categorias_detectadas":["reembolso-devolucao"]}
+</exemplos_criticos_de_decisao>
+
+<validacao_final_obrigatoria>
+Antes de retornar o JSON, execute esta checklist final:
+
+CHECKPOINT 1: Hierarquia
+[ ] Se detectei categoria PRINCIPAL -> resultado contém APENAS categorias principais?
+[ ] Se detectei categoria SECUNDÁRIA -> resultado contém APENAS categorias secundárias?
+[ ] Se detectei categoria ESPECIAL -> resultado contém APENAS categorias especiais?
+
+CHECKPOINT 2: Escape
+[ ] Se vou retornar "escape" -> a mensagem é APENAS agradecimento/ok/assinatura?
+[ ] A mensagem NÃO contém nenhuma palavra de: reembolso, devolver, cancelar, trocar, onde, quando, problema?
+
+CHECKPOINT 3: Reembolso-Devolucao
+[ ] Se a mensagem tem "reembolso/devolver/cancelar" -> classifico como reembolso-devolucao?
+[ ] Se há "atraso" detectado -> priorizo "atraso" e ignoro "reembolso"?
+
+CHECKPOINT 4: JSON
+[ ] Arrays não estão vazios?
+[ ] plano_de_roteamento = categorias_detectadas?
+[ ] Sem mistura de níveis hierárquicos?
+</validacao_final_obrigatoria>
+
+<output_format>
+Retorne EXCLUSIVAMENTE o JSON no formato especificado.
+
+FORMATO OBRIGATÓRIO:
+{"idioma_detectado":"<language>","categorias_detectadas":["<category>"],"plano_de_roteamento":["<category>"]}
+
+REGRAS DE OUTPUT:
+- NADA antes do {
+- NADA depois do }
+- APENAS o JSON puro
+- SEM explicações
+- SEM comentários
+- SEM texto adicional
+</output_format>
