@@ -1,0 +1,472 @@
+{
+  "baseline_version": "baseline",
+  "comparison_date": "2025-11-30T22:02:35.820Z",
+  "versions_compared": [
+    "baseline",
+    "versao-n8n"
+  ],
+  "comparisons": {
+    "versao-n8n": {
+      "total_baseline": 73,
+      "total_comparison": 73,
+      "matches": 33,
+      "differences": 40,
+      "baseline_only": 0,
+      "comparison_only": 0,
+      "category_distribution": {
+        "baseline": {
+          "atraso": 33,
+          "localizarPedido": 50,
+          "trocas": 5,
+          "reembolso-devolucao": 16,
+          "atras": 3,
+          "escape": 1
+        },
+        "comparison": {
+          "atraso": 33,
+          "localizarPedido": 29,
+          "trocas": 4,
+          "reembolso-devolucao": 11
+        }
+      },
+      "differences_detail": [
+        {
+          "message": "Sehr geehrte Damen und Herren,\n\nbis dato ist die oben aufgeführte Bestellung noch nicht geliefert wo",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "localizarPedido"
+          ]
+        },
+        {
+          "message": "Hola buen día\nEl pedido que ustedes indican que fue entregado en mi domicilio, nunca llego\nFavor de ",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Buenos días, realice una compra en septiembre pasado y es la fecha en que no he recibido la entrega.",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Todavía no he tenido ninguna novedad de este envío que compre el 14/11",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Espero recibirlo, ya ha pasado mucho tiempo\n\nEnviado desde Outlook para Android",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Hi Luke,\nHow long is delivery normally?\nThanks,Taylor\n\n\nSent from Yahoo Mail for iPhone\n",
+          "status": "different",
+          "baseline_categories": [
+            "atraso"
+          ],
+          "comparison_categories": [
+            "localizarPedido"
+          ]
+        },
+        {
+          "message": "Hello,\nI did an order at 8 november, i still didn’t get it.\nI have to pay the bill but i want to pat",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Buenos dias,hice mi pedido el dia 19 de octubre y no he vuelto a tener\nnotivias,entro a informarme c",
+          "status": "different",
+          "baseline_categories": [
+            "atras",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso",
+            "localizarPedido"
+          ]
+        },
+        {
+          "message": "Buenos días\nYa me he puesto en contacto con vosotros tres veces al correo que ofrecéis.\nNo he recibi",
+          "status": "different",
+          "baseline_categories": [
+            "reembolso-devolucao"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "  Good Morning ,\n\nAlthough the delivery is recorded as delivered it has not been delivered.\n\nYou use",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "localizarPedido"
+          ]
+        },
+        {
+          "message": "Enviado desde mi iPhone aún no recibo mi paquete",
+          "status": "different",
+          "baseline_categories": [
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Buenos días, el día 18 de noviembre os hice un pedido de deportivas y no\nhan llegado todavía. Os man",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "localizarPedido"
+          ]
+        },
+        {
+          "message": "Y cuando decís, que llegarán o saldrán de vuestro almacén???",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "localizarPedido"
+          ]
+        },
+        {
+          "message": "Cadê meu pedido!?  \n\nPaguei frete expresso e até agora nada!!!!",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "localizarPedido"
+          ]
+        },
+        {
+          "message": "Hola,. mi pedido no fue entregado, solo recibí un folleto, que dice gracias.",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "No recibí mi pedido, solo recibí un folleto que dice gracias.",
+          "status": "different",
+          "baseline_categories": [
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "He hecho dos compras y ustedes presumen de rapidez en su entrega  hasta el momento no he recibido ni",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Buenos días ,soy el Sr Jose Antonio Molina Aguilar tuve la fortuna de hacer un pedido con ustedes ha",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "localizarPedido"
+          ]
+        },
+        {
+          "message": "Nunca recibi lo prometido por el pago solicitado. Las 5 playeras nunca\nllegaron.",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "No se ha entregado nada.\n\nEnviado desde Outlook para Android\n",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "No se ha recibido nada.\n\nEnviado desde Outlook para Android",
+          "status": "different",
+          "baseline_categories": [
+            "atras",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "No a llegando mi pedido",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Recibi un sobre y no es lo que yo pedi.\nQue procede.",
+          "status": "different",
+          "baseline_categories": [
+            "reembolso-devolucao",
+            "trocas"
+          ],
+          "comparison_categories": [
+            "reembolso-devolucao"
+          ]
+        },
+        {
+          "message": "Hola buenas tardes , he recibido el pedido pero no es lo que se suponía que era !",
+          "status": "different",
+          "baseline_categories": [
+            "reembolso-devolucao",
+            "trocas"
+          ],
+          "comparison_categories": [
+            "trocas"
+          ]
+        },
+        {
+          "message": "Tu nombre : Cristian Ogaz Briones\n- Tu correo electrónico: ogazbc@gmail.com\n- El número de pedido: 4",
+          "status": "different",
+          "baseline_categories": [
+            "localizarPedido",
+            "reembolso-devolucao"
+          ],
+          "comparison_categories": [
+            "localizarPedido"
+          ]
+        },
+        {
+          "message": "Ya llevo semanas sin recibir mi pedido , exijo la devolución de mi dinero o\nde que se trata?",
+          "status": "different",
+          "baseline_categories": [
+            "reembolso-devolucao"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "El paquete que esperaba no llegó. Llegó otra cosa",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "reembolso-devolucao"
+          ]
+        },
+        {
+          "message": "Hola buenas tardes,\n\nEl pedido no lo he recibido, tiene algún estatus o como procedo para el reembol",
+          "status": "different",
+          "baseline_categories": [
+            "localizarPedido",
+            "reembolso-devolucao"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Las playeras nunca llegaron solo llegó sobre",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "El pedido nunca llegó solo dejaron un sobre",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Gracias por la respuesta y confío en su palabra y que no resulte un fraude con sus entregas",
+          "status": "different",
+          "baseline_categories": [
+            "escape"
+          ],
+          "comparison_categories": [
+            "reembolso-devolucao"
+          ]
+        },
+        {
+          "message": "Me comunico por el tema del pedido mencionado no llegó el producto pedido,\nllegó una carta de felici",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "No he recibido nada. y según ya lo recibí  y no",
+          "status": "different",
+          "baseline_categories": [
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Hallo kiro\nHabe heute die Schuhe bekommen..\nLEIDER die falschen..\nIm Anhang ein Foto von der Lieferu",
+          "status": "different",
+          "baseline_categories": [
+            "reembolso-devolucao",
+            "trocas"
+          ],
+          "comparison_categories": [
+            "trocas"
+          ]
+        },
+        {
+          "message": "No he recibido nada. Y la nota decía que lo iban a hacer ya que pagué el\nenvío extra y, por lo tanto",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "BUEN DIA\n\nNO HE RECIBIDIO PAQUETE\n",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Hello\nMy order has still not been delivered, please send me a full refund.\nI’m now worried your site",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "reembolso-devolucao"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Where were your delays? If you didn’t have any and manufacturers are busy then just be honest I’m ha",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso"
+          ]
+        },
+        {
+          "message": "Buenas tardes, es para saber cuándo me llegará lo que pedí, ya q va a pasar\nun mes desde que compre ",
+          "status": "different",
+          "baseline_categories": [
+            "atras",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "atraso",
+            "localizarPedido"
+          ]
+        },
+        {
+          "message": "Buenos dias, quería consultar el estado de mi pedido ya que lo compre el\ndia 18 de noviembre y sigo ",
+          "status": "different",
+          "baseline_categories": [
+            "atraso",
+            "localizarPedido"
+          ],
+          "comparison_categories": [
+            "localizarPedido"
+          ]
+        }
+      ],
+      "accuracy": "45.21%"
+    }
+  }
+}

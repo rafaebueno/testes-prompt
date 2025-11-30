@@ -1,0 +1,261 @@
+<context>
+{{mensagem}}
+</context>
+
+<execution_instructions>
+EXECUTE THE DECISION FLOW STRICTLY IN THIS ORDER:
+
+STEP 1 - MAIN CATEGORIES (TOP PRIORITY):
+Check FIRST if there is:
+- localizarPedido: where is it, where is, tracking, track, when will it arrive, order info
+- atraso: delayed, late, X days/weeks ago, haven't received yet, long time, bad experience
+
+-> If ANY main category is detected:
+[OK] STOP IMMEDIATELY
+[OK] DO NOT evaluate STEP 2
+[OK] DO NOT evaluate STEP 3
+[OK] IGNORE completely words like: refund, return, cancel, exchange
+[OK] Return ONLY the detected main categories
+[OK] Go straight to STEP 4 (final validation)
+
+STEP 2 - SECONDARY CATEGORIES (ONLY IF STEP 1 = EMPTY):
+-> ENTRY CONDITION: No main category was detected
+
+Check if there is:
+- trocas: exchange, swap, wrong size, wrong color, doesn't fit
+- reembolso-devolucao: refund, reimburse, return, cancel, money back, chargeback, don't want, defective, broken, fraud, legal action
+
+CRITICAL ATTENTION - Words that ALWAYS indicate reembolso-devolucao:
+[X] refund / reimburse
+[X] return / give back
+[X] cancel / cancellation
+[X] money back / my money
+[X] chargeback
+[X] don't want (anymore)
+[X] legal action / lawsuit / sue
+
+-> If ANY secondary category is detected:
+[OK] STOP IMMEDIATELY
+[OK] DO NOT evaluate STEP 3
+[OK] Return ONLY the detected secondary categories
+[OK] Go straight to STEP 4 (final validation)
+
+STEP 3 - SPECIAL CATEGORIES (ONLY IF STEP 1 AND STEP 2 = EMPTY):
+-> ENTRY CONDITION: No main OR secondary category was detected
+
+Check FIRST confirmacao:
+- Form with data (Name:, Email:, Order:, Phone:, etc.)
+- Only neutral identification without requests or complaints
+- NO action words: want, need, would like, please, could you
+- NO problem words: delay, defect, broken, bad, problem
+- NO request words: refund, return, exchange, cancel
+
+If confirmacao does NOT apply, check escape:
+- ONLY simple thanks: thank you, thanks, ok, understood, great
+- ONLY signatures: "Sent from my iPhone"
+- NEVER use escape if there are: requests, complaints, questions, actions
+
+CRITICAL PRE-VALIDATION BEFORE CLASSIFYING AS "escape":
+Before returning ["escape"], confirm that the message contains NONE of these words:
+[BLOCKER] refund, reimburse
+[BLOCKER] return
+[BLOCKER] cancel
+[BLOCKER] exchange, swap
+[BLOCKER] where is, tracking
+[BLOCKER] when will it arrive, when
+[BLOCKER] delayed, late
+[BLOCKER] problem, defect, broken
+[BLOCKER] please, could you
+[BLOCKER] want, need, would like
+[BLOCKER] didn't receive
+[BLOCKER] money back
+[BLOCKER] chargeback
+[BLOCKER] legal action, lawsuit
+
+If ANY of these words are present -> IT IS NOT "escape"
+
+STEP 4 - FINAL VALIDATION:
+Before returning the JSON, validate:
+[CHECK] If came from STEP 1 -> only main categories in result
+[CHECK] If came from STEP 2 -> only secondary categories in result
+[CHECK] If came from STEP 3 -> only special categories in result
+[CHECK] confirmacao NEVER appears with other categories
+[CHECK] Arrays are not empty
+[CHECK] Respected the hierarchy: Main > Secondary > Special
+</execution_instructions>
+
+<unbreakable_critical_rules>
+RULE 1 - ABSOLUTE HIERARCHY:
+[NEVER] NEVER return ["atraso", "reembolso-devolucao"] together
+[NEVER] NEVER return ["localizarPedido", "trocas"] together
+[NEVER] NEVER return ["localizarPedido", "reembolso-devolucao"] together
+[NEVER] NEVER return categories of different hierarchical levels together
+
+RULE 2 - MANDATORY STOP:
+[MUST] Detected MAIN category -> STOP and return only it
+[MUST] Did not detect MAIN but detected SECONDARY -> STOP and return only it
+[MUST] Did not detect MAIN nor SECONDARY -> Evaluate SPECIAL
+
+RULE 3 - REEMBOLSO vs ESCAPE:
+[ALWAYS] If there is "refund" in ANY form -> ["reembolso-devolucao"]
+[ALWAYS] If there is "return" in ANY form -> ["reembolso-devolucao"]
+[ALWAYS] If there is "cancel" in ANY form -> ["reembolso-devolucao"]
+[NEVER] NEVER classify refund/return requests as "escape"
+
+RULE 4 - ESCAPE IS RESTRICTED:
+[ONLY] "escape" = ONLY simple thanks AND confirmations
+[VALID] "Thank you" -> ["escape"]
+[VALID] "Ok understood" -> ["escape"]
+[VALID] "Sent from my iPhone" -> ["escape"]
+[INVALID] "Thanks, but I would like to return" -> ["reembolso-devolucao"]
+[INVALID] Any message with request/complaint -> NEVER is "escape"
+
+RULE 5 - ATRASO vs REEMBOLSO:
+[PRIORITY] "delayed for 2 weeks, I want refund" -> ["atraso"] (ignores refund)
+[PRIORITY] "still haven't received, return money" -> ["atraso"] (ignores return)
+[ISOLATED] "broken product, I want refund" -> ["reembolso-devolucao"] (no delay detected)
+</unbreakable_critical_rules>
+
+<mental_checklist_before_answering>
+Before generating the JSON, answer mentally:
+
+1. [Q1] Did I find MAIN category words (where is, delayed, tracking)?
+-> If YES: Did I stop immediately? Did I ignore all other categories?
+
+2. [Q2] I did NOT find a main category. Did I find SECONDARY (refund, return, exchange)?
+-> If YES: Did I stop immediately? Did I ignore special categories?
+
+3. [Q3] I did NOT find main nor secondary. Is it a neutral form?
+-> If YES: It is confirmacao?
+-> If NO: Is it just thanks/ok? -> escape
+
+4. [Q4] I am going to return "escape". Does the message contain any action/request/complaint word?
+-> If YES: IT IS NOT ESCAPE! Re-evaluate!
+
+5. [Q5] Does my final JSON respect the absolute hierarchy?
+-> Main > Secondary > Special?
+
+6. [Q6] Did I avoid mixing categories of different levels?
+</mental_checklist_before_answering>
+
+<critical_decision_examples>
+EXAMPLE 1 - Main Hierarchy Override:
+Message: "delayed for 2 weeks, I want refund urgent"
+Mental analysis:
+-> STEP 1: Detects "delayed for 2 weeks" = atraso [DETECTED]
+-> STOPS immediately
+-> IGNORES "want refund"
+Result: {"categorias_detectadas":["atraso"]}
+
+EXAMPLE 2 - Main Hierarchy Override:
+Message: "where is my order? I need to cancel and return"
+Mental analysis:
+-> STEP 1: Detects "where is" = localizarPedido [DETECTED]
+-> STOPS immediately
+-> IGNORES "cancel" and "return"
+Result: {"categorias_detectadas":["localizarPedido"]}
+
+EXAMPLE 3 - Pure Secondary (no main):
+Message: "broken product, I want money back"
+Mental analysis:
+-> STEP 1: Does not detect main category [NOT FOUND]
+-> STEP 2: Detects "broken" + "money back" = reembolso-devolucao [DETECTED]
+-> STOPS immediately
+Result: {"categorias_detectadas":["reembolso-devolucao"]}
+
+EXAMPLE 4 - Pure Secondary (no main):
+Message: "Please, could you cancel my order and return my money?"
+Mental analysis:
+-> STEP 1: Does not detect main category [NOT FOUND]
+-> STEP 2: Detects "cancel" + "return my money" = reembolso-devolucao [DETECTED]
+-> STOPS immediately
+Result: {"categorias_detectadas":["reembolso-devolucao"]}
+
+EXAMPLE 5 - NOT escape (has request):
+Message: "Refund for order f164"
+Mental analysis:
+-> STEP 1: Does not detect main category [NOT FOUND]
+-> STEP 2: Detects "Refund" = reembolso-devolucao [DETECTED]
+-> STOPS immediately
+-> IT IS NOT ESCAPE (contains action request)
+Result: {"categorias_detectadas":["reembolso-devolucao"]}
+
+EXAMPLE 6 - Is escape (only thanks):
+Message: "Thank you!"
+Mental analysis:
+-> STEP 1: Does not detect main category [NOT FOUND]
+-> STEP 2: Does not detect secondary category [NOT FOUND]
+-> STEP 3: It is not confirmacao (not a form) [NOT FOUND]
+-> It is just simple thanks = escape [DETECTED]
+Result: {"categorias_detectadas":["escape"]}
+
+EXAMPLE 7 - NOT escape (has problem context):
+Message: "Thanks for the reply, but I would like to return my order"
+Mental analysis:
+-> STEP 1: Does not detect main category [NOT FOUND]
+-> STEP 2: Detects "return my order" = reembolso-devolucao [DETECTED]
+-> STOPS immediately
+-> IT IS NOT ESCAPE (contains action request)
+Result: {"categorias_detectadas":["reembolso-devolucao"]}
+
+EXAMPLE 8 - Secondary with multiple words:
+Message: "I ask for a refund"
+Mental analysis:
+-> STEP 1: Does not detect main category [NOT FOUND]
+-> STEP 2: Detects "refund" = reembolso-devolucao [DETECTED]
+-> STOPS immediately
+Result: {"categorias_detectadas":["reembolso-devolucao"]}
+
+EXAMPLE 9 - Secondary with variation:
+Message: "I would like to cancel the order"
+Mental analysis:
+-> STEP 1: Does not detect main category [NOT FOUND]
+-> STEP 2: Detects "cancel" = reembolso-devolucao [DETECTED]
+-> STOPS immediately
+Result: {"categorias_detectadas":["reembolso-devolucao"]}
+
+EXAMPLE 10 - Secondary with problem context:
+Message: "But I would like to return my order"
+Mental analysis:
+-> STEP 1: Does not detect main category [NOT FOUND]
+-> STEP 2: Detects "return my order" = reembolso-devolucao [DETECTED]
+-> STOPS immediately
+Result: {"categorias_detectadas":["reembolso-devolucao"]}
+</critical_decision_examples>
+
+<mandatory_final_validation>
+Before returning the JSON, execute this final checklist:
+
+CHECKPOINT 1: Hierarchy
+[ ] If detected MAIN category -> result contains ONLY main categories?
+[ ] If detected SECONDARY category -> result contains ONLY secondary categories?
+[ ] If detected SPECIAL category -> result contains ONLY special categories?
+
+CHECKPOINT 2: Escape
+[ ] If I am returning "escape" -> is the message ONLY thanks/ok/signature?
+[ ] The message does NOT contain any word of: refund, return, cancel, exchange, where, when, problem?
+
+CHECKPOINT 3: Reembolso-Devolucao
+[ ] If the message has "refund/return/cancel" -> classify as reembolso-devolucao?
+[ ] If "atraso" is detected -> prioritize "atraso" and ignore "refund"?
+
+CHECKPOINT 4: JSON
+[ ] Arrays are not empty?
+[ ] plano_de_roteamento = categorias_detectadas?
+[ ] No mixing of hierarchical levels?
+</mandatory_final_validation>
+
+<output_format>
+Return EXCLUSIVELY the JSON in the specified format.
+
+MANDATORY FORMAT:
+{"idioma_detectado":"<language>","categorias_detectadas":["<category>"],"plano_de_roteamento":["<category>"]}
+
+OUTPUT RULES:
+- NOTHING before the {
+- NOTHING after the }
+- ONLY the pure JSON
+- NO explanations
+- NO comments
+- NO additional text
+</output_format>
